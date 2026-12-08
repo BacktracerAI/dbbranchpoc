@@ -1,0 +1,32 @@
+name: Neon Preview Branch
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+jobs:
+  create-preview-branch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create Neon branch for this PR
+        id: create_neon_branch
+        uses: neondatabase/create-branch-action@v5
+        with:
+          project_id: mute-mouse-83100963
+          branch_name: preview/pr-${{ github.event.number }}
+          api_key: ${{ secrets.NEON_API_KEY }}
+
+      - name: Comment PR with preview database details
+        uses: thollander/actions-comment-pull-request@v2
+        with:
+          message: |
+            ### 🚀 Preview database ready
+
+            A Neon branch was created for this PR, cloned from `production`.
+
+            **Connection string:**
+            ```
+            ${{ steps.create_neon_branch.outputs.db_url }}
+            ```
+
+            Branch: `preview/pr-${{ github.event.number }}`
